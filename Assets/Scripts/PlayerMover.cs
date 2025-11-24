@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 public class PlayerMover : MonoBehaviour
 
@@ -18,6 +19,19 @@ public class PlayerMover : MonoBehaviour
     public LayerMask groundLayer;
     public int maxJumps = 2;
     int remainingJumps;
+
+    //inventory
+    public bool hasKey; // you can put multiple keys here
+
+
+    //health
+    [SerializeField]
+    int maxHealth;
+    [SerializeField]
+    int currentHealth;
+    public TMP_Text healthText;
+    public Transform startingPosition;
+
 
     private void Start()
     {
@@ -49,6 +63,7 @@ public class PlayerMover : MonoBehaviour
  
     private void FixedUpdate()
     {
+        healthText.text = "Current HP: " +currentHealth.ToString();
         rb.linearVelocity = new Vector2(horizontal * speed, rb.linearVelocity.y);
 
         if (IsGrounded())
@@ -64,6 +79,29 @@ public class PlayerMover : MonoBehaviour
     private bool IsGrounded()
     {
         return Physics2D.OverlapBox(foot.position, footSize, 0, groundLayer);
+    }
+
+    public void AddKeyToInventory(string keyName)
+    {
+        if(keyName == "F1keycard")
+        {
+            hasKey = true;
+        }
+        //else if (keyName == "F2key")
+
+    }
+
+    public void TakeDamage(int damage)
+    {
+        currentHealth -= damage;
+
+        //check to see if the player died
+        if(currentHealth < 0)
+        {
+            Debug.Log("You Died");
+            currentHealth =maxHealth;
+            gameObject.transform.position = startingPosition.position;
+        }
     }
 
 }
